@@ -6,8 +6,9 @@ above a live command line, and an F-key bar.
 
 The panels are not just files. Each one can show **Agent** (a local LLM assistant with gated
 system tools and a live telemetry cockpit), **Applications**, **Containers**, **Files**,
-**Network**, **Performance** (with live NVIDIA GPU/VRAM & Windows host stats on WSL),
-**Processes**, or **Services** — and the F-keys change to match what is selected.
+**Kubernetes**, **Network** (live interfaces, shares & mounts, and listening ports),
+**Performance** (with live NVIDIA GPU/VRAM & Windows host stats on WSL), **Processes**, or
+**Services** — and the F-keys change to match what is selected.
 
 It runs in any terminal, including over SSH, works with the keyboard or the mouse, and ships in
 two skins (**Ubuntu** truecolor and **Classic** Norton Commander blue, `Ctrl+T`).
@@ -36,22 +37,27 @@ Start it with `rusty-commander`, or from your desktop's app menu.
 ## Panels (`F2 Source`, alphabetical)
 
 - **Agent (Rusty):** Talk to any local OpenAI-compatible LLM (`llama-swap` / `llama.cpp`,
-  Ollama, vLLM) right beside your panels — zero cloud keys, Markdown rendering, and IDE-style
-  syntax highlighting across both skins. Chat persists when you switch the panel away and back
-  (`F4 New` clears it, `F5 Model` switches models, `F7 Bench` benchmarks the active model,
-  `F8`/`Ctrl+C` stops a reply or benchmark).
-  - **20 built-in tools, enforced in Rust outside the model:** 12 read-only inspections (files,
-    processes, services & logs, Docker containers & logs, disk, GPU, and `get_llm_status` for
-    Rusty's own model, speed, and available models) run automatically. 8 mutating tools (creating
-    text files or executable scripts, copy/move/mkdir, diagnostic snapshots, signalling processes,
-    restarting services or containers) pause inline with a preview first, then require explicit
-    confirmation (`Enter`/`F6` → `A`; `Enter` inside the modal is ignored; single-use 60 s token;
-    verified afterwards). Protected targets (PID 1, this app, `sshd`/`dbus`, `/`, `$HOME`,
-    system dirs) fail closed automatically.
+  Ollama, vLLM) right beside your panels — zero cloud keys, Unicode-aligned Markdown tables, and
+  IDE-style syntax & red/green unified-diff highlighting across both skins. Chat and `F7 Bench`
+  leaderboards persist across restarts (`F4 New` clears the saved chat while keeping your saved
+  benchmarks, `F5 Model` switches models, `F7 Bench` benchmarks the active model, `F8`/`Ctrl+C`
+  stops a reply or benchmark). Press **`Ctrl+A`** from any panel to hand off the selected item to
+  Rusty in the opposite panel. LLM-dependent controls automatically grey out when no local LLM is
+  reachable.
+  - **27 built-in tools, enforced in Rust outside the model:** 16 read-only inspections (files,
+    processes, services & logs, Docker containers & logs, live network interfaces & listening
+    ports, Kubernetes workloads & pod logs, disk, GPU, and `get_llm_status` including saved
+    cross-session `F7 Bench` results) run automatically. 11 mutating tools (creating text files or
+    executable scripts, surgical `edit_text_file` with unified diff preview, copy/move/mkdir,
+    diagnostic snapshots, signalling processes, restarting services or containers, scaling or
+    rollout-restarting Kubernetes workloads) pause inline with a preview first, then require
+    explicit confirmation (`Enter`/`F6` → `A`; `Enter` inside the modal is ignored; single-use
+    60 s token; verified afterwards). Protected targets (PID 1, this app, `sshd`/`dbus`, `/`,
+    `$HOME`, system dirs, scaling `kube-system` to 0) fail closed automatically.
   - **`F9` Detail & Full Screen:** Press `F9` once for **`Agent · Telemetry & Bench`** (live
-    `tok/s`, TTFT, GPU/VRAM & context gauges, live Braille decode-speed graph, and `F7 Bench`
-    model leaderboard). Press `F9` again for a centered Full-Screen chat with a live HUD bar and
-    rotating ASCII Rusty gear.
+    `tok/s`, TTFT, GPU/VRAM & context gauges, live Braille decode-speed graph, and persistent
+    `F7 Bench` model leaderboard). Press `F9` again for a centered Full-Screen chat with a live HUD
+    bar and rotating ASCII Rusty gear.
   - See [docs/local-llm.md](docs/local-llm.md) for measured model benchmarks (8 GB to 24 GB GPUs)
     and [examples/llm-stack/](examples/llm-stack/) for a ready-to-run `llama-swap` Docker Compose
     stack and optional Windows WSL2 system tray.
@@ -62,8 +68,14 @@ Start it with `rusty-commander`, or from your desktop's app menu.
   asking; new folder (`F7`); delete (`F8`); edit (`F4`); recursive find (`Ctrl+F`). Mark multiple
   items with `Insert` (or `+` / `-` by glob such as `*.log`, `*` to invert) to act on them
   together.
-- **Network:** Type `\\server\share` or `smb://server/share` in the command line to open a
-  network share (mounted automatically when needed); `F8` unmounts.
+- **Kubernetes:** Drill through **Contexts → Namespaces → Workloads** (`F4` toggles `AllPods`)
+  **→ Pods** via `kubectl`; pod logs (`Enter`), shell (`F4`), verified Scale (`F5`), verified
+  Rollout Restart (`F6`), Events / Previous logs (`F7`), armed Delete / Scale 0 (`F8`). Greyed out
+  in `F2` with the reason when `kubectl` or kubeconfig contexts are absent.
+- **Network:** Three live sections (**Interfaces**, **Shares**, **Ports**): live NICs with
+  `F4 All/Active` and 2-minute dual-series RX/TX Braille graphs in `F9` Detail; SMB/NFS shares
+  (`F5 Mount`, `F6 Probe`, `F7 Ping`, `F8 Unmount/Forget`, `Enter` opens in Files); and local
+  TCP/UDP listening sockets with owning PID/process and peer counts.
 - **Performance:** Live CPU per core, memory, swap, NVIDIA **GPU** utilization / temperature /
   power and **VRAM** (when present), disks with space and read/write (`F4`), and active network
   links. `F9` Detail draws a live 2-minute Braille graph for the highlighted resource. On WSL2,
@@ -126,6 +138,7 @@ policy, and mounts.
 | `F9` | layout: **Split** (two panels) → **Detail** (wide panel + live telemetry/graphs) → **Full** |
 | `F10` | filter this panel (`Enter` keeps, `Esc` clears) |
 | `Ctrl+F` | recursive find by name below this folder (`*.rs`, etc.) |
+| `Ctrl+A` | **Ask Rusty** — open Agent opposite with the selected item's context pre-filled |
 | `Ctrl+O` | drop into your shell in this folder (`Ctrl+D` or `exit` returns) |
 | `Ctrl+T` | toggle skin (Ubuntu / Classic) |
 | `Ctrl+S` | settings (or click **≡ Settings**) |
