@@ -1,12 +1,18 @@
 # rusty-commander
 
-A two-panel terminal workspace for Ubuntu and Debian, in the Norton Commander tradition: a menu
-bar, two panels, a live command line and an F-key bar. The panels are not just files. Each one can show an AI agent, installed applications, Docker containers, files, network shares,
-a performance monitor, processes or systemd services, and the F-keys change to match what is selected.
+A two-panel terminal workspace for Ubuntu and Debian, in the Norton Commander tradition: a clean
+top menu bar with live system badges, two flexible panels, a rolling headline & job bar right
+above a live command line, and an F-key bar.
 
-It runs in any terminal, including over SSH, and works with the keyboard or the mouse.
+The panels are not just files. Each one can show **Agent** (a local LLM assistant with gated
+system tools and a live telemetry cockpit), **Applications**, **Containers**, **Files**,
+**Network**, **Performance** (with live NVIDIA GPU/VRAM & Windows host stats on WSL),
+**Processes**, or **Services** — and the F-keys change to match what is selected.
 
-![Performance on a 56-core server, with the F2 panel picker open](screenshots/performance.png)
+It runs in any terminal, including over SSH, works with the keyboard or the mouse, and ships in
+two skins (**Ubuntu** truecolor and **Classic** Norton Commander blue, `Ctrl+T`).
+
+![Agent panel with live F9 Telemetry & Braille decode-speed graph](screenshots/agent-detail-cockpit.png)
 
 ## Install
 
@@ -17,103 +23,123 @@ PCs and servers, `arm64` for ARM boards and servers. Then, from the folder you s
 cp rusty-commander_*_amd64.deb /tmp/ && sudo apt install /tmp/rusty-commander_*_amd64.deb
 ```
 
-(Copying to `/tmp` first only avoids a harmless apt notice about files in your home folder.)
+*(Copying to `/tmp` first avoids a harmless `apt` notice about files in your home folder.)*
 
 Start it with `rusty-commander`, or from your desktop's app menu.
 
-**Upgrade:** install the newer `.deb` the same way.
-**Had drax-commander?** That was this app's old name. Installing rusty-commander replaces it,
-and your settings, command history and recent shares move over on first start.
-**Remove:** `sudo apt remove rusty-commander`
+- **Upgrade:** install the newer `.deb` the same way.
+- **Had `drax-commander`?** That was this app's old name. Installing `rusty-commander` replaces
+  it and migrates your settings, history, and recent shares automatically on first start.
+- **Remove:** `sudo apt remove rusty-commander`
+- **Requirements:** Ubuntu 22.04+ or Debian 12+ (`glibc >= 2.35`).
 
-Needs Ubuntu 22.04 or newer, or Debian 12 or newer.
+## Panels (`F2 Source`, alphabetical)
 
-## The first five minutes
+- **Agent (Rusty):** Talk to any local OpenAI-compatible LLM (`llama-swap` / `llama.cpp`,
+  Ollama, vLLM) right beside your panels — zero cloud keys, Markdown rendering, and IDE-style
+  syntax highlighting across both skins. Chat persists when you switch the panel away and back
+  (`F4 New` clears it, `F5 Model` switches models, `F7 Bench` benchmarks the active model,
+  `F8`/`Ctrl+C` stops a reply or benchmark).
+  - **20 built-in tools, enforced in Rust outside the model:** 12 read-only inspections (files,
+    processes, services & logs, Docker containers & logs, disk, GPU, and `get_llm_status` for
+    Rusty's own model, speed, and available models) run automatically. 8 mutating tools (creating
+    text files or executable scripts, copy/move/mkdir, diagnostic snapshots, signalling processes,
+    restarting services or containers) pause inline with a preview first, then require explicit
+    confirmation (`Enter`/`F6` → `A`; `Enter` inside the modal is ignored; single-use 60 s token;
+    verified afterwards). Protected targets (PID 1, this app, `sshd`/`dbus`, `/`, `$HOME`,
+    system dirs) fail closed automatically.
+  - **`F9` Detail & Full Screen:** Press `F9` once for **`Agent · Telemetry & Bench`** (live
+    `tok/s`, TTFT, GPU/VRAM & context gauges, live Braille decode-speed graph, and `F7 Bench`
+    model leaderboard). Press `F9` again for a centered Full-Screen chat with a live HUD bar and
+    rotating ASCII Rusty gear.
+  - See [docs/local-llm.md](docs/local-llm.md) for measured model benchmarks (8 GB to 24 GB GPUs)
+    and [examples/llm-stack/](examples/llm-stack/) for a ready-to-run `llama-swap` Docker Compose
+    stack and optional Windows WSL2 system tray.
+- **Applications:** Launch (`F5`), edit a user launcher copy (`F4`), or uninstall (`F8`).
+- **Containers:** Docker containers grouped by Compose project; logs (`Enter`), shell (`F4`),
+  start (`F5`), restart (`F6`), stop (`F7`), remove (`F8`).
+- **Files:** Copy (`F5`) and move (`F6`) through a safe dialog that never overwrites without
+  asking; new folder (`F7`); delete (`F8`); edit (`F4`); recursive find (`Ctrl+F`). Mark multiple
+  items with `Insert` (or `+` / `-` by glob such as `*.log`, `*` to invert) to act on them
+  together.
+- **Network:** Type `\\server\share` or `smb://server/share` in the command line to open a
+  network share (mounted automatically when needed); `F8` unmounts.
+- **Performance:** Live CPU per core, memory, swap, NVIDIA **GPU** utilization / temperature /
+  power and **VRAM** (when present), disks with space and read/write (`F4`), and active network
+  links. `F9` Detail draws a live 2-minute Braille graph for the highlighted resource. On WSL2,
+  shows the **Windows host** CPU, RAM, and drives first.
+- **Processes:** Sort by CPU, memory, PID, or name (`F6`); `F8` sends `SIGTERM` and verifies
+  exit, `F7` forces `SIGKILL` as a separate armed step. Identity-bound by PID + start time.
+- **Services:** Inspect systemd units, tail journal logs (`Enter`), edit via override (`F4`),
+  start/restart/stop/enable/disable — verified by live unit state afterwards.
 
-| key | does |
-|---|---|
-| Tab | switch between the two panels |
-| Enter | open a folder, run an app, show a service's or container's logs |
-| Backspace | up one folder |
-| F1 | help: every key, in the app |
-| F2 | choose what this panel shows |
-| F3 | everything known about the selected item |
-| F4–F8 | actions for the selected item; they change per panel and per item |
-| F9 | layout: two panels, one wide panel with a live details pane, or one panel |
-| F10 | search: type to filter the panel |
-| Ctrl+O | hide the panels and use your shell; Ctrl+D brings them back |
-| Ctrl+S | settings |
-| Ctrl+Q or × | quit |
-
-Anything typed and run with Enter goes to your shell, in the panel's folder.
-
-**Two presses for anything destructive.** Delete, stop, kill, unmount: the first press arms
-it (the row and key turn red), the same key again does it, any other key cancels. Deleting a
-folder first measures it and shows what would go (files, size, the largest ones), and only
-**D** deletes.
-
-## Panels
-
-- **Agent:** talk to a local OpenAI-compatible LLM (`llama-swap` / `llama.cpp`, Ollama, vLLM)
-  right beside your panels, with Markdown and IDE-style syntax highlighting. Read-only system
-  inspections run automatically; any mutating action (creating scripts, moving files, signalling
-  processes, restarting services or containers) pauses inline with a preview and requires explicit
-  approval (`Enter`/`F6` → `A`, never `Enter` reflex). Protected system targets are hard-denied.
-  See [docs/local-llm.md](docs/local-llm.md) for measured model benchmarks (8 GB to 24 GB GPUs)
-  and [examples/llm-stack/](examples/llm-stack/) for a ready-to-run Docker Compose stack and
-  optional Windows WSL2 system tray.
-- **Applications:** run (F5), edit a launcher (F4), uninstall (F8).
-- **Containers:** Docker containers grouped by compose project; logs, a shell inside, start,
-  restart, stop, remove.
-- **Files:** copy (F5) and move (F6) through a "Copy X to:" dialog that never overwrites
-  without asking; F7 new folder; F8 delete; F4 edit in your editor; Ctrl+F find by name. Mark
-  several items with Insert (or `+` and a pattern such as `*.log`) and copy, move or delete
-  them together.
-- **Network:** type `\\server\share` (or `smb://server/share`) in the command line to open a
-  network share; it is mounted for you if needed. The Network panel lists mounted and recent
-  shares, and F8 unmounts.
-- **Performance:** CPU per core, memory, NVIDIA GPU load & VRAM (when present), disks with their
-  read/write, network. F9 shows a live graph of the selected one. On WSL it also shows the Windows
-  PC itself: its CPU, all of its memory, and its drives.
-- **Processes:** sort by CPU or memory; F8 asks a process to stop, F7 forces it.
-- **Services:** start, restart, stop, enable or disable systemd units; Enter shows the logs; F4
-  edits through an override.
-
-Every action checks the result afterwards and says what is now true, not just that a command
-ran.
+Every mutating action verifies what is actually true afterwards instead of blindly trusting an
+exit code.
 
 ## Screenshots
 
-**Agent + Files** with a local `qwen3.6-35b-a3b-nothink` model (`llama-swap`) creating an
-executable script through the approval gate, with IDE-style syntax highlighting, live Files
-refresh, and the optional Windows WSL2 GPU tray monitor in the bottom right.
+**Gated approval flow (`F9` Detail):** Rusty explains what it's about to write, pauses inline
+with a syntax-highlighted preview, and opens an ephemeral single-use approval modal (`A` approves,
+`Enter` is ignored) beside live GPU/VRAM and speed telemetry.
 
-![Agent panel creating an executable script beside Files, with the Windows WSL2 LLM tray](screenshots/agent-files-tray.png)
+![Agent inline pause and ephemeral approval modal with syntax-highlighted preview](screenshots/agent-approval-gate.png)
 
-**Performance (with live GPU & VRAM) + Agent** side by side in the Ubuntu skin — showing the
-Windows host, NVIDIA GPU utilization and VRAM bar, WSL VM cores, and the persistent Agent chat.
+**Centered Full-Screen Agent (`F9` Full) in Classic Norton Commander skin (`Ctrl+T`):** Clean
+106-column reading frame with a live Rusty HUD bar (`tok/s`, VRAM, GPU %, context %) and bottom
+headline bar.
 
-![Performance panel with GPU and VRAM beside Agent in the Ubuntu skin](screenshots/agent-performance-ubuntu.png)
+![Full-screen Agent panel in Classic Norton Commander skin](screenshots/agent-fullscreen-classic.png)
 
-The same **Performance + Agent** workspace in the **Classic** Norton Commander blue skin (`Ctrl+T`).
+**Performance (with live NVIDIA GPU & VRAM) + `F2` Source picker:** Alphabetical panel switcher
+over the live Performance monitor (Windows host + RTX 4090 GPU/VRAM + 32-core WSL VM) and Files.
 
-![Performance and Agent panels in the Classic Norton Commander skin](screenshots/agent-performance-classic.png)
+![Performance panel with GPU and VRAM rows and alphabetical F2 panel picker](screenshots/performance-f2-picker.png)
 
-**Containers** in the Classic skin: a compose project opened, with F3 showing the container's
-image, restart policy and mounts.
+**Agent + `Ctrl+S` Settings:** Switch skins, choose local LLM endpoints (`llama-swap` on `:9292`
+or Ollama on `:11434`), and rotate live models with arrow keys.
+
+![Agent panel with Ctrl+S settings open](screenshots/agent-settings.png)
+
+**Agent + Files + optional Windows WSL2 GPU Tray:** After approval, `check_and_install_python.sh`
+is written as executable (`0755`), verified, and reflected immediately in Files; the companion
+tray in [`examples/llm-stack/tray/`](examples/llm-stack/tray/) monitors VRAM and unloads models
+in one click.
+
+![Agent creating an executable script beside Files with the Windows WSL2 LLM tray](screenshots/agent-files-tray.png)
+
+**Containers** in the Classic skin: a Compose project opened, with `F3` showing image, restart
+policy, and mounts.
 
 ![Containers in the Classic Norton Commander skin](screenshots/containers-classic.png)
 
-**Services** with the settings open (Ctrl+S): a failed unit at the top in red, the selected
-unit's details on the right.
+## Keys at a glance
 
-![Services with the settings popup](screenshots/services-settings.png)
+| key | does |
+|---|---|
+| `Tab` | switch between panels |
+| `Enter` | open folder / run app / service or container logs / submit Agent chat or open paused gate |
+| `Backspace` | up one folder |
+| `F1` | help: full key reference in the app |
+| `F2` | choose what this panel shows (alphabetical) |
+| `F3` | full info for the selected item |
+| `F4`–`F8` | context actions for the active panel (Agent: `F4` New, `F5` Model, `F6` Gate, `F7` Bench, `F8` Stop) |
+| `F9` | layout: **Split** (two panels) → **Detail** (wide panel + live telemetry/graphs) → **Full** |
+| `F10` | filter this panel (`Enter` keeps, `Esc` clears) |
+| `Ctrl+F` | recursive find by name below this folder (`*.rs`, etc.) |
+| `Ctrl+O` | drop into your shell in this folder (`Ctrl+D` or `exit` returns) |
+| `Ctrl+T` | toggle skin (Ubuntu / Classic) |
+| `Ctrl+S` | settings (or click **≡ Settings**) |
+| `Ctrl+Q` / `×` | quit |
 
-## Settings
+**Two presses for anything destructive.** Delete, stop, kill, unmount: the first press arms it
+(red), the same key again acts, any other key cancels. Folder deletion measures files, folders,
+size, and largest items first, and only **`D`** deletes.
 
-Ctrl+S (or click **≡ Settings**): your editor, the skin (Ubuntu or Classic Norton Commander
-blue), the layout at start, how often panels refresh, hidden files, mouse, the headline bar,
-whether copy and move ask first, and your local LLM endpoint and model. They are saved in `~/.config/rusty-commander/config.toml`.
+## Settings (`Ctrl+S`)
+
+Saved atomically to `~/.config/rusty-commander/config.toml`: editor, skin (Ubuntu / Classic),
+startup layout, auto-refresh pace, hidden files, mouse support, headline ticker mode, copy/move
+confirmation, **LLM endpoint**, and **LLM model** (live arrow rotation across `/v1/models`).
 
 ## Feedback
 
@@ -121,7 +147,7 @@ Petr Draxler <petrdraxler@gmail.com>
 
 ## License
 
-Free to use, at home or at work, and to pass on unmodified. It may not be sold, modified or
-reverse engineered. See [LICENSE](LICENSE). The open-source components it includes keep their
-own licenses, listed in [THIRD-PARTY-LICENSES](THIRD-PARTY-LICENSES) (also installed in
+Free to use, at home or at work, and to pass on unmodified. It may not be sold, modified, or
+reverse engineered. See [LICENSE](LICENSE). Bundled open-source components keep their own
+licenses in [THIRD-PARTY-LICENSES](THIRD-PARTY-LICENSES) (also installed under
 `/usr/share/doc/rusty-commander/`).
