@@ -1,0 +1,131 @@
+# =============================================================================
+# llama-swap — RTX 4090 (24 GB VRAM) local inference & benchmarking plane
+#
+# Single exclusive group: only one model occupies the RTX 4090 at a time, and
+# llama-swap unloads the previous model before loading the next on demand.
+#
+# IMPORTANT:
+#   - Before benchmarking 17-20 GB models here, ensure Ollama (127.0.0.1:11434)
+#     has no resident model holding VRAM (curl -s http://127.0.0.1:11434/api/ps).
+#   - --flash-attn requires an explicit value (`on|off|auto`).
+#   - Use `--reasoning off` rather than `--reasoning-budget 0` to avoid leaking
+#     </think> reasoning text after tool results.
+#   - Qwen4's n-gram engram (`-00002-of-00002.gguf`, 11.52 GB) stays in system
+#     RAM via `-ot per_layer_token_embd=CPU` so all 35B-A3B layers stay on GPU.
+# =============================================================================
+
+healthCheckTimeout: 300
+logLevel: info
+
+macros:
+  server: "/app/llama-server"
+  models: "/models"
+  common: "--port ${PORT} --host 127.0.0.1 -ngl 999 --flash-attn on --jinja -ctk q8_0 -ctv q8_0 --metrics"
+
+models:
+  # ---- Qwen4-35B-A3B (MoE, 3B active + MTP + RAM-resident engram) --------- #
+
+  qwen4-35b-a3b-nothink:
+    cmd: >
+      ${server} ${common}
+      -m ${models}/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+      -ot per_layer_token_embd=CPU
+      -c 32768
+      --reasoning off
+      --spec-type draft-mtp
+    ttl: 300
+    aliases: [qwen4, default]
+
+  qwen4-35b-a3b-low:
+    cmd: >
+      ${server} ${common}
+      -m ${models}/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+      -ot per_layer_token_embd=CPU
+      -c 32768
+      --reasoning-effort low
+      --spec-type draft-mtp
+    ttl: 300
+
+  # ---- Qwen3.6-35B-A3B (MoE, 3B active, single-file no engram) ------------ #
+
+  qwen3.6-35b-a3b-nothink:
+    cmd: >
+      ${server} ${common}
+      -m ${models}/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf
+      -c 32768
+      --reasoning off
+    ttl: 300
+    aliases: [qwen36]
+
+  qwen3.6-35b-a3b-think:
+    cmd: >
+      ${server} ${common}
+      -m ${models}/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf
+      -c 32768
+      --reasoning on
+    ttl: 300
+
+  # ---- Gemma 4 26B-A4B (MoE, 4B active, Q4_K_XL) -------------------------- #
+
+  gemma-4-26b-a4b-nothink:
+    cmd: >
+      ${server} ${common}
+      -m ${models}/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf
+      -c 32768
+      --reasoning off
+    ttl: 300
+    aliases: [gemma4]
+
+  gemma-4-26b-a4b-think:
+    cmd: >
+      ${server} ${common}
+      -m ${models}/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf
+      -c 32768
+      --reasoning on
+    ttl: 300
+
+  # ---- Qwen3.8-27B (Dense 27B baseline, Q4_K_M) --------------------------- #
+
+  qwen3.8-27b-nothink:
+    cmd: >
+      ${server} ${common}
+      -m ${models}/Qwen3.8-27B-UD-Q4_K_M.gguf
+      -c 32768
+      --reasoning off
+    ttl: 300
+    aliases: [qwen38-dense]
+
+  # ---- Optional extra candidates (pull via fetch-models.sh extra) --------- #
+
+  glm-4.7-flash-nothink:
+    cmd: >
+      ${server} ${common}
+      -m ${models}/GLM-4.7-Flash-UD-Q4_K_XL.gguf
+      -c 32768
+      --reasoning off
+    ttl: 300
+    aliases: [glm47]
+
+  lfm2.5-24b-a2b:
+    cmd: >
+      ${server} ${common}
+      -m ${models}/LFM2.5-24B-A2B-UD-Q4_K_XL.gguf
+      -c 32768
+    ttl: 300
+    aliases: [lfm25]
+
+groups:
+  bench:
+    persistent: false
+    swap: true
+    exclusive: true
+    members:
+      - qwen4-35b-a3b-nothink
+      - qwen4-35b-a3b-low
+      - qwen3.6-35b-a3b-nothink
+      - qwen3.6-35b-a3b-think
+      - gemma-4-26b-a4b-nothink
+      - gemma-4-26b-a4b-think
+      - qwen3.8-27b-nothink
+      - glm-4.7-flash-nothink
+      - lfm2.5-24b-a2b

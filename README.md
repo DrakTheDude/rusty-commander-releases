@@ -1,9 +1,8 @@
 # rusty-commander
 
 A two-panel terminal workspace for Ubuntu and Debian, in the Norton Commander tradition: a menu
-bar, two panels, a live command line and an F-key bar. The panels are not just files. Each one
-can show files, network shares, installed applications, systemd services, Docker containers,
-processes or a performance monitor, and the F-keys change to match what is selected.
+bar, two panels, a live command line and an F-key bar. The panels are not just files. Each one can show an AI agent, installed applications, Docker containers, files, network shares,
+a performance monitor, processes or systemd services, and the F-keys change to match what is selected.
 
 It runs in any terminal, including over SSH, and works with the keyboard or the mouse.
 
@@ -55,6 +54,17 @@ folder first measures it and shows what would go (files, size, the largest ones)
 
 ## Panels
 
+- **Agent:** talk to a local OpenAI-compatible LLM (`llama-swap` / `llama.cpp`, Ollama, vLLM)
+  right beside your panels, with Markdown and IDE-style syntax highlighting. Read-only system
+  inspections run automatically; any mutating action (creating scripts, moving files, signalling
+  processes, restarting services or containers) pauses inline with a preview and requires explicit
+  approval (`Enter`/`F6` → `A`, never `Enter` reflex). Protected system targets are hard-denied.
+  See [docs/local-llm.md](docs/local-llm.md) for measured model benchmarks (8 GB to 24 GB GPUs)
+  and [examples/llm-stack/](examples/llm-stack/) for a ready-to-run Docker Compose stack and
+  optional Windows WSL2 system tray.
+- **Applications:** run (F5), edit a launcher (F4), uninstall (F8).
+- **Containers:** Docker containers grouped by compose project; logs, a shell inside, start,
+  restart, stop, remove.
 - **Files:** copy (F5) and move (F6) through a "Copy X to:" dialog that never overwrites
   without asking; F7 new folder; F8 delete; F4 edit in your editor; Ctrl+F find by name. Mark
   several items with Insert (or `+` and a pattern such as `*.log`) and copy, move or delete
@@ -62,20 +72,32 @@ folder first measures it and shows what would go (files, size, the largest ones)
 - **Network:** type `\\server\share` (or `smb://server/share`) in the command line to open a
   network share; it is mounted for you if needed. The Network panel lists mounted and recent
   shares, and F8 unmounts.
-- **Applications:** run (F5), edit a launcher (F4), uninstall (F8).
+- **Performance:** CPU per core, memory, NVIDIA GPU load & VRAM (when present), disks with their
+  read/write, network. F9 shows a live graph of the selected one. On WSL it also shows the Windows
+  PC itself: its CPU, all of its memory, and its drives.
+- **Processes:** sort by CPU or memory; F8 asks a process to stop, F7 forces it.
 - **Services:** start, restart, stop, enable or disable systemd units; Enter shows the logs; F4
   edits through an override.
-- **Containers:** Docker containers grouped by compose project; logs, a shell inside, start,
-  restart, stop, remove.
-- **Processes:** sort by CPU or memory; F8 asks a process to stop, F7 forces it.
-- **Performance:** CPU per core, memory, disks with their read/write, network. F9 shows a live
-  graph of the selected one. On WSL it also shows the Windows PC itself: its CPU, all of its
-  memory, and its drives.
 
 Every action checks the result afterwards and says what is now true, not just that a command
 ran.
 
 ## Screenshots
+
+**Agent + Files** with a local `qwen3.6-35b-a3b-nothink` model (`llama-swap`) creating an
+executable script through the approval gate, with IDE-style syntax highlighting, live Files
+refresh, and the optional Windows WSL2 GPU tray monitor in the bottom right.
+
+![Agent panel creating an executable script beside Files, with the Windows WSL2 LLM tray](screenshots/agent-files-tray.png)
+
+**Performance (with live GPU & VRAM) + Agent** side by side in the Ubuntu skin — showing the
+Windows host, NVIDIA GPU utilization and VRAM bar, WSL VM cores, and the persistent Agent chat.
+
+![Performance panel with GPU and VRAM beside Agent in the Ubuntu skin](screenshots/agent-performance-ubuntu.png)
+
+The same **Performance + Agent** workspace in the **Classic** Norton Commander blue skin (`Ctrl+T`).
+
+![Performance and Agent panels in the Classic Norton Commander skin](screenshots/agent-performance-classic.png)
 
 **Containers** in the Classic skin: a compose project opened, with F3 showing the container's
 image, restart policy and mounts.
@@ -90,8 +112,8 @@ unit's details on the right.
 ## Settings
 
 Ctrl+S (or click **≡ Settings**): your editor, the skin (Ubuntu or Classic Norton Commander
-blue), the layout at start, how often panels refresh, hidden files, mouse, the headline bar, and
-whether copy and move ask first. They are saved in `~/.config/rusty-commander/config.toml`.
+blue), the layout at start, how often panels refresh, hidden files, mouse, the headline bar,
+whether copy and move ask first, and your local LLM endpoint and model. They are saved in `~/.config/rusty-commander/config.toml`.
 
 ## Feedback
 

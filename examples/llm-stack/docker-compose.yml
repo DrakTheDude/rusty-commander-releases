@@ -1,0 +1,29 @@
+services:
+  llama-swap:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: commander-llama-swap:cuda
+    container_name: commander-llama-swap
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9292:9292"
+    volumes:
+      - ./models:/models:ro
+      - ./llama-swap.yaml:/config/llama-swap.yaml:ro
+    ipc: host
+    ulimits:
+      memlock: -1
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:9292/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
