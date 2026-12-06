@@ -55,26 +55,34 @@ Start it with `rusty-commander`, or from your desktop's app menu.
     60 s token; verified afterwards). Protected targets (PID 1, this app, `sshd`/`dbus`, `/`,
     `$HOME`, system dirs, scaling `kube-system` to 0) fail closed automatically.
   - **`F9` Detail & Full Screen:** Press `F9` once for **`Agent · Telemetry & Bench`** (live
-    `tok/s`, TTFT, GPU/VRAM & context gauges, live Braille decode-speed graph, and persistent
-    `F7 Bench` model leaderboard). Press `F9` again for a centered Full-Screen chat with a live HUD
-    bar and rotating ASCII Rusty gear.
+    `tok/s`, TTFT, GPU/VRAM & dynamic auto-detected context gauges, live Braille decode-speed
+    graph, and score-ranked persistent `F7 Bench` leaderboard). `F7` arms with a warning, warms up
+    the model, and runs a 6-step speed + tool/safety + ops-reasoning benchmark with a live progress
+    bar in the headline bar. Press `F9` again for a centered Full-Screen chat with a live HUD bar
+    and rotating ASCII Rusty gear.
+  - **Smart Context & QoL:** Auto-compacts bulky older tool outputs before hitting context limits
+    (plus automatic HTTP 400 recovery retry), with `Ctrl+K` manual compact, `Ctrl+E`/`Ctrl+X`
+    prompt history recall, and `Ctrl+Y` OSC 52 clipboard copy of the last code block or reply.
   - See [docs/local-llm.md](docs/local-llm.md) for measured model benchmarks (8 GB to 24 GB GPUs)
     and [examples/llm-stack/](examples/llm-stack/) for a ready-to-run `llama-swap` Docker Compose
     stack and optional Windows WSL2 system tray.
 - **Applications:** Launch (`F5`), edit a user launcher copy (`F4`), or uninstall (`F8`).
 - **Containers:** Docker containers grouped by Compose project; logs (`Enter`), shell (`F4`),
   start (`F5`), restart (`F6`), stop (`F7`), remove (`F8`).
-- **Files:** Copy (`F5`) and move (`F6`) through a safe dialog that never overwrites without
-  asking; new folder (`F7`); delete (`F8`); edit (`F4`); recursive find (`Ctrl+F`). Mark multiple
-  items with `Insert` (or `+` / `-` by glob such as `*.log`, `*` to invert) to act on them
-  together.
+- **Files:** Built-in **`F3 View`** read-only file viewer (line-numbered syntax highlighting with
+  wrap toggle, rendered Markdown with `M` raw toggle, PNG/JPEG/GIF/WebP/BMP dimension header
+  inspection, and hex dump for binaries); copy (`F5`) and move (`F6`) through a safe dialog that
+  never overwrites without asking; new folder (`F7`); delete (`F8`); edit (`F4`); recursive find
+  (`Ctrl+F`). Mark multiple items with `Insert` (or `+` / `-` by glob such as `*.log`, `*` to
+  invert) to act on them together.
 - **Kubernetes:** Drill through **Contexts → Namespaces → Workloads** (`F4` toggles `AllPods`)
   **→ Pods** via `kubectl`; pod logs (`Enter`), shell (`F4`), verified Scale (`F5`), verified
   Rollout Restart (`F6`), Events / Previous logs (`F7`), armed Delete / Scale 0 (`F8`). Greyed out
   in `F2` with the reason when `kubectl` or kubeconfig contexts are absent.
-- **Network:** Three live sections (**Interfaces**, **Shares**, **Ports**): live NICs with
-  `F4 All/Active` and 2-minute dual-series RX/TX Braille graphs in `F9` Detail; SMB/NFS shares
-  (`F5 Mount`, `F6 Probe`, `F7 Ping`, `F8 Unmount/Forget`, `Enter` opens in Files); and local
+- **Network:** Four live sections (**Interfaces**, **Shares**, **SSH Hosts**, **Ports**): live NICs
+  with `F4 All/Active` and 2-minute dual-series RX/TX Braille graphs in `F9` Detail; SMB/NFS shares
+  (`F5 Mount`, `F6 Probe`, `F7 Ping`, `F8 Unmount/Forget`, `Enter` opens in Files); **SSH Hosts**
+  parsed from `~/.ssh/config` (`Enter` launches `ssh`, `F6` probes port RTT, `F7` pings); and local
   TCP/UDP listening sockets with owning PID/process and peer counts.
 - **Performance:** Live CPU per core, memory, swap, NVIDIA **GPU** utilization / temperature /
   power and **VRAM** (when present), disks with space and read/write (`F4`), and active network
@@ -133,12 +141,13 @@ policy, and mounts.
 | `Backspace` | up one folder |
 | `F1` | help: full key reference in the app |
 | `F2` | choose what this panel shows (alphabetical) |
-| `F3` | full info for the selected item |
+| `F3` | **View** regular files (syntax/Markdown/image/hex) or **Info** for other items |
 | `F4`–`F8` | context actions for the active panel (Agent: `F4` New, `F5` Model, `F6` Gate, `F7` Bench, `F8` Stop) |
 | `F9` | layout: **Split** (two panels) → **Detail** (wide panel + live telemetry/graphs) → **Full** |
 | `F10` | filter this panel (`Enter` keeps, `Esc` clears) |
 | `Ctrl+F` | recursive find by name below this folder (`*.rs`, etc.) |
 | `Ctrl+A` | **Ask Rusty** — open Agent opposite with the selected item's context pre-filled |
+| `Ctrl+K` / `Ctrl+Y` | Agent: compact older context / copy last code block or reply (OSC 52) |
 | `Ctrl+O` | drop into your shell in this folder (`Ctrl+D` or `exit` returns) |
 | `Ctrl+T` | toggle skin (Ubuntu / Classic) |
 | `Ctrl+S` | settings (or click **≡ Settings**) |

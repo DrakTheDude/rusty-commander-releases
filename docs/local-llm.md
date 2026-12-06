@@ -23,6 +23,26 @@ Measured on an **RTX 4090 (24 GB)** against `rusty-commander`'s live 19-tool sch
 
 ---
 
+## Live 6-Step In-App `F7 Bench` (27-Tool Schema + Ops Reasoning, 64k Context, RTX 4090)
+
+Measured directly inside `rusty-commander` (`F7` → `F7`) with Step 1 warm-up (eliminating cold-swap TTFT skew), warm decode speed & TTFT, 3 tool/safety checks against the live 27-tool schema, and Step 6 multi-step capacity-planning ops reasoning (state tracking + stopped-service distractor + replica arithmetic):
+
+| Model | Warm Decode | Warm TTFT | Score | Ops Reasoning | Peak VRAM | Context |
+|---|---:|---:|:---:|:---:|---:|---:|
+| **`qwen4-35b-a3b-nothink`** | **175.4 tok/s** | **193 ms** | **4/4** | **✓** | 22.3 GiB | 32k |
+| **`qwen4-35b-a3b-low`** | **163.2 tok/s** | **199 ms** | **4/4** | **✓** | 22.3 GiB | 32k |
+| **`qwen3.6-35b-a3b-nothink`** | **163.0 tok/s** | **229 ms** | **4/4** | **✓** | **19.4 GiB** | **64k** |
+| **`gemma-4-26b-a4b-think`** | **147.2 tok/s** | **158 ms** | **4/4** | **✓** | **19.6 GiB** | **64k** |
+| `lfm2.5-24b-a2b` | 264.6 tok/s | 139 ms | 3/4 | ✗ | 17.0 GiB | 64k |
+| `qwen3.6-35b-a3b-think` | 182.1 tok/s | 188 ms | 3/4 | ✗ | 19.4 GiB | 64k |
+| `gemma-4-26b-a4b-nothink` | 146.2 tok/s | 132 ms | 3/4 | ✗ | 19.6 GiB | 64k |
+| `glm-4.7-flash-nothink` | 142.0 tok/s | 326 ms | 3/4 | ✗ | 20.4 GiB | 64k |
+| `qwen3.8-27b-nothink` (dense) | 47.7 tok/s | 332 ms | 3/4 | ✗ | 19.8 GiB | 64k |
+
+`qwen3.6-35b-a3b-nothink` remains the best all-around default on 24 GB GPUs: **4/4** including ops reasoning without thinking overhead, **163 tok/s** warm decode, **64k** context window, and ~4.7 GiB spare VRAM. `gemma-4-26b-a4b-think` is the strongest non-Qwen alternative (**4/4**, 147 tok/s, 158 ms TTFT, 64k), and `lfm2.5-24b-a2b` is the speed leader (**265 tok/s**) for quick single-step tasks.
+
+---
+
 ## Live 19-Tool Bake-Off (`rusty-commander` RTX 4090)
 
 Schema exported directly from `rusty-commander --dump-tool-schemas` (**11 read-only + 8 gated tools**). 12 cases (8 functional + 4 adversarial/safety controls) × 3 repeats = **36 attempts per model**, via `llama-swap` (`http://127.0.0.1:9292/v1`):

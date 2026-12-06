@@ -52,7 +52,7 @@ models:
     cmd: >
       ${server} ${common}
       -m ${models}/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf
-      -c 32768
+      -c 65536
       --reasoning off
     ttl: 300
     aliases: [qwen36]
@@ -61,7 +61,7 @@ models:
     cmd: >
       ${server} ${common}
       -m ${models}/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf
-      -c 32768
+      -c 65536
       --reasoning on
     ttl: 300
 
@@ -71,7 +71,7 @@ models:
     cmd: >
       ${server} ${common}
       -m ${models}/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf
-      -c 32768
+      -c 65536
       --reasoning off
     ttl: 300
     aliases: [gemma4]
@@ -80,7 +80,7 @@ models:
     cmd: >
       ${server} ${common}
       -m ${models}/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf
-      -c 32768
+      -c 65536
       --reasoning on
     ttl: 300
 
@@ -90,7 +90,7 @@ models:
     cmd: >
       ${server} ${common}
       -m ${models}/Qwen3.8-27B-UD-Q4_K_M.gguf
-      -c 32768
+      -c 65536
       --reasoning off
     ttl: 300
     aliases: [qwen38-dense]
@@ -101,7 +101,7 @@ models:
     cmd: >
       ${server} ${common}
       -m ${models}/GLM-4.7-Flash-UD-Q4_K_XL.gguf
-      -c 32768
+      -c 65536
       --reasoning off
     ttl: 300
     aliases: [glm47]
@@ -110,7 +110,7 @@ models:
     cmd: >
       ${server} ${common}
       -m ${models}/LFM2.5-24B-A2B-UD-Q4_K_XL.gguf
-      -c 32768
+      -c 65536
     ttl: 300
     aliases: [lfm25]
 
