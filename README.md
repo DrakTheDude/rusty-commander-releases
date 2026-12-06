@@ -44,16 +44,18 @@ Start it with `rusty-commander`, or from your desktop's app menu.
   stops a reply or benchmark). Press **`Ctrl+A`** from any panel to hand off the selected item to
   Rusty in the opposite panel. LLM-dependent controls automatically grey out when no local LLM is
   reachable.
-  - **27 built-in tools, enforced in Rust outside the model:** 16 read-only inspections (files,
-    processes, services & logs, Docker containers & logs, live network interfaces & listening
-    ports, Kubernetes workloads & pod logs, disk, GPU, and `get_llm_status` including saved
-    cross-session `F7 Bench` results) run automatically. 11 mutating tools (creating text files or
-    executable scripts, surgical `edit_text_file` with unified diff preview, copy/move/mkdir,
-    diagnostic snapshots, signalling processes, restarting services or containers, scaling or
-    rollout-restarting Kubernetes workloads) pause inline with a preview first, then require
-    explicit confirmation (`Enter`/`F6` → `A`; `Enter` inside the modal is ignored; single-use
-    60 s token; verified afterwards). Protected targets (PID 1, this app, `sshd`/`dbus`, `/`,
-    `$HOME`, system dirs, scaling `kube-system` to 0) fail closed automatically.
+  - **30 built-in tools, enforced in Rust outside the model:** 17 read-only inspections (files,
+    recursive `find_files`, processes, services & logs, Docker containers & logs, live network
+    interfaces & listening ports, Kubernetes workloads & pod logs, disk, GPU, and `get_llm_status`
+    including saved cross-session `F7 Bench` results) run automatically. 13 mutating tools
+    (creating text files or executable scripts, surgical `edit_text_file` with unified diff
+    preview, `copy_file`/`copy_directory`, cross-filesystem `move_file`, measured `delete_path`,
+    `mkdir -p`, diagnostic snapshots, signalling processes, restarting services or containers,
+    scaling or rollout-restarting Kubernetes workloads) pause inline with a preview first, then
+    require explicit confirmation (`Enter`/`F6` → `A`; `Enter` inside the modal is ignored;
+    single-use 60 s token; verified afterwards). Protected targets (PID 1/2, kernel threads, this
+    app, `sshd`/`dbus`, `/`, `$HOME`, system dirs, mount points, scaling `kube-system` to 0) fail
+    closed automatically.
   - **`F9` Detail & Full Screen:** Press `F9` once for **`Agent · Telemetry & Bench`** (live
     `tok/s`, TTFT, GPU/VRAM & dynamic auto-detected context gauges, live Braille decode-speed
     graph, and score-ranked persistent `F7 Bench` leaderboard). `F7` arms with a warning, warms up
