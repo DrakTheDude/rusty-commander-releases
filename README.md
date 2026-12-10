@@ -6,12 +6,15 @@ above a live command line, and an F-key bar.
 
 The panels are not just files. Each one can show **Agent** (a local LLM assistant with gated
 system tools and a live telemetry cockpit), **Applications**, **Containers**, **Files**,
-**Kubernetes**, **Network** (live interfaces, shares & mounts, and listening ports),
-**Performance** (with live NVIDIA GPU/VRAM & Windows host stats on WSL), **Processes**, or
-**Services** — and the F-keys change to match what is selected.
+**Jobs** (durable background transfers & shell jobs that survive `Ctrl+Q` and SSH drops),
+**Kubernetes**, **Network** (live interfaces, shares & mounts, SSH hosts, and listening ports),
+**Performance** (with live NVIDIA & native AMD GPU/APU telemetry and Windows host stats on WSL),
+**Processes**, or **Services** — and the F-keys change to match what is selected.
 
-It runs in any terminal, including over SSH, works with the keyboard or the mouse, and ships in
-two skins (**Ubuntu** truecolor and **Classic** Norton Commander blue, `Ctrl+T`).
+It runs in any terminal — including over SSH and bare Ubuntu Server consoles (`TERM=linux`),
+with automatic color & glyph adaptation and zero GNOME dependencies — works with the keyboard or
+the mouse, and ships in two skins (**Ubuntu** and **Classic** Norton Commander blue, `Ctrl+T`).
+See [CHANGELOG.md](CHANGELOG.md) for what's new in every release.
 
 ![Agent panel with live F9 Telemetry & Braille decode-speed graph](screenshots/agent-detail-cockpit.png)
 
@@ -73,10 +76,16 @@ Start it with `rusty-commander`, or from your desktop's app menu.
   start (`F5`), restart (`F6`), stop (`F7`), remove (`F8`).
 - **Files:** Built-in **`F3 View`** read-only file viewer (line-numbered syntax highlighting with
   wrap toggle, rendered Markdown with `M` raw toggle, PNG/JPEG/GIF/WebP/BMP dimension header
-  inspection, and hex dump for binaries); copy (`F5`) and move (`F6`) through a safe dialog that
-  never overwrites without asking; new folder (`F7`); delete (`F8`); edit (`F4`); recursive find
-  (`Ctrl+F`). Mark multiple items with `Insert` (or `+` / `-` by glob such as `*.log`, `*` to
-  invert) to act on them together.
+  inspection, and hex dump for binaries); durable background copy (`F5`), move (`F6`), and
+  measured recursive delete (`F8`) through safe dialogs that never overwrite without asking;
+  new folder (`F7`); edit (`F4`); recursive find (`Ctrl+F`). Mark multiple items with `Insert`
+  (or `+` / `-` by glob such as `*.log`, `*` to invert) to act on them together.
+- **Jobs:** Live monitor for **durable background jobs** that run in detached worker processes
+  (`rusty-commander --run-job`) and survive `Ctrl+Q`, terminal closes, and SSH disconnects.
+  Large `F5`/`F6`/`F8` operations, `bg <cmd>` shell tasks from the command line, and large
+  (`≥ 64 MiB`) Agent transfers detach automatically with live MB/s and ETA in the headline bar
+  (`F3` views shell logs, `Enter` jumps to transfer destinations, `F8` cancels or removes, `F7`
+  clears finished jobs).
 - **Kubernetes:** Drill through **Contexts → Namespaces → Workloads** (`F4` toggles `AllPods`)
   **→ Pods** via `kubectl`; pod logs (`Enter`), shell (`F4`), verified Scale (`F5`), verified
   Rollout Restart (`F6`), Events / Previous logs (`F7`), armed Delete / Scale 0 (`F8`). Greyed out
@@ -86,10 +95,11 @@ Start it with `rusty-commander`, or from your desktop's app menu.
   (`F5 Mount`, `F6 Probe`, `F7 Ping`, `F8 Unmount/Forget`, `Enter` opens in Files); **SSH Hosts**
   parsed from `~/.ssh/config` (`Enter` launches `ssh`, `F6` probes port RTT, `F7` pings); and local
   TCP/UDP listening sockets with owning PID/process and peer counts.
-- **Performance:** Live CPU per core, memory, swap, NVIDIA **GPU** utilization / temperature /
-  power and **VRAM** (when present), disks with space and read/write (`F4`), and active network
-  links. `F9` Detail draws a live 2-minute Braille graph for the highlighted resource. On WSL2,
-  shows the **Windows host** CPU, RAM, and drives first.
+- **Performance:** Live CPU per core, memory, swap, NVIDIA (`nvidia-smi`) and native AMD
+  (`amdgpu` sysfs/hwmon, including unified-memory APUs with GTT + VRAM carve-out) **GPU**
+  utilization / temperature / power / clock and **VRAM / GTT** (when present), disks with space
+  and read/write (`F4`), and active network links. `F9` Detail draws a live 2-minute graph for
+  the highlighted resource. On WSL2, shows the **Windows host** CPU, RAM, and drives first.
 - **Processes:** Sort by CPU, memory, PID, or name (`F6`); `F8` sends `SIGTERM` and verifies
   exit, `F7` forces `SIGKILL` as a separate armed step. Identity-bound by PID + start time.
 - **Services:** Inspect systemd units, tail journal logs (`Enter`), edit via override (`F4`),
@@ -151,6 +161,7 @@ policy, and mounts.
 | `Ctrl+A` | **Ask Rusty** — open Agent opposite with the selected item's context pre-filled |
 | `Ctrl+K` / `Ctrl+Y` | Agent: compact older context / copy last code block or reply (OSC 52) |
 | `Ctrl+O` | drop into your shell in this folder (`Ctrl+D` or `exit` returns) |
+| `bg <cmd>` | run `<cmd>` as a durable background shell job (survives `Ctrl+Q`; `F2 → Jobs`) |
 | `Ctrl+T` | toggle skin (Ubuntu / Classic) |
 | `Ctrl+S` | settings (or click **≡ Settings**) |
 | `Ctrl+Q` / `×` | quit |
