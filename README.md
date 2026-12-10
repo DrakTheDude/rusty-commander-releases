@@ -20,16 +20,20 @@ See [CHANGELOG.md](CHANGELOG.md) for what's new in every release.
 
 ## Install
 
-Download the `.deb` for your machine from [Releases](../../releases/latest): `amd64` for most
-PCs and servers, `arm64` for ARM boards and servers. Then, from the folder you saved it in:
+Download the `.deb` for your machine from [Releases](../../releases/latest) (`amd64` for most
+PCs and servers, `arm64` for ARM boards and servers), verify `SHA256SUMS`, and install:
 
 ```bash
-cp rusty-commander_*_amd64.deb /tmp/ && sudo apt install /tmp/rusty-commander_*_amd64.deb
+sha256sum -c SHA256SUMS --ignore-missing
+sudo apt install ./rusty-commander_<version>-1_amd64.deb
 ```
 
-*(Copying to `/tmp` first avoids a harmless `apt` notice about files in your home folder.)*
+On non-Debian distros (RHEL, Rocky, Alma, Alpine, rescue ISOs), grab the zero-dependency static
+`musl` tarball (`rusty-commander-<version>-x86_64-linux-musl.tar.gz` or `aarch64-linux-musl.tar.gz`)
+from [Releases](../../releases/latest) and copy `rusty-commander` into `/usr/local/bin/`.
 
-Start it with `rusty-commander`, or from your desktop's app menu.
+Start it with `rusty-commander` (optional flags: `--color auto|truecolor|256|16|ascii`, `--ascii`,
+`--version`), or from your desktop's app menu.
 
 - **Upgrade:** install the newer `.deb` the same way.
 - **Had `drax-commander`?** That was this app's old name. Installing `rusty-commander` replaces
@@ -173,8 +177,9 @@ size, and largest items first, and only **`D`** deletes.
 ## Settings (`Ctrl+S`)
 
 Saved atomically to `~/.config/rusty-commander/config.toml`: editor, skin (Ubuntu / Classic),
-startup layout, auto-refresh pace, hidden files, mouse support, headline ticker mode, copy/move
-confirmation, **LLM endpoint**, and **LLM model** (live arrow rotation across `/v1/models`).
+display mode (auto / truecolor / 256-color / 16-color / ASCII), startup layout, auto-refresh
+pace, hidden files, mouse support, headline ticker mode, copy/move confirmation, **LLM endpoint**,
+and **LLM model** (live arrow rotation across `/v1/models`).
 
 ## Feedback
 

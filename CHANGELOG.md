@@ -3,6 +3,17 @@
 All notable changes to **rusty-commander** are documented in this file.
 Versions follow semantic versioning (`MAJOR.MINOR.PATCH` — minor bumps add features, patch bumps fix bugs).
 
+## [1.7.2] - 2026-12-10
+
+### Added
+- **Runtime & CLI display-mode controls:** Added `--color <auto|truecolor|256|16|ascii>`, `--ascii`, `-V`/`--version`, and `-h`/`--help` CLI flags plus a live **Display mode** selector in `Ctrl+S` Settings — letting you switch color depth or pure 7-bit ASCII on the fly (e.g. after `tmux attach` from a different terminal or over IPMI/serial links) without restarting.
+- **Pure 7-bit ASCII mode & non-UTF-8 locale detection:** Automatically engages pure 7-bit ASCII borders (`+-|`), `#`/`=`/`.`, and `Marker::Custom('#')` charts when `LC_ALL`/`LC_CTYPE`/`LANG` is non-UTF-8 (`C`/`POSIX`) or `--ascii` is enabled.
+- **Static `musl` Linux binaries & supply-chain verification:** Every release now ships statically linked `x86_64-linux-musl` and `aarch64-linux-musl` tarballs (zero glibc dependency — runs on RHEL/Rocky/Alma/Alpine/rescue ISOs) alongside `.deb` packages, plus `SHA256SUMS` and GitHub build provenance attestations.
+
+### Fixed
+- **Serial console & framebuffer (`fbcon`) bandwidth throttling:** Automatically switches the bottom headline ticker to `still` mode and throttles idle/job redraw polling to ≤ 2 Hz on Linux VT, serial (`vt100`/`vt220`), and ASCII consoles to prevent saturating 115200 baud serial lines.
+- **Release install snippet glob collision:** Replaced wildcard `rusty-commander_*_amd64.deb` commands in generated release notes with exact versioned filenames and `sha256sum -c SHA256SUMS` verification.
+
 ## [1.7.1] - 2026-12-10
 
 ### Fixed
